@@ -1,17 +1,45 @@
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Group, Section } from "@/components/settings";
-import type { Settings, SettingsPatch } from "../lib/ipc";
+import { Group, Note, Row, RowText, Section } from "@/components/settings";
+import { Button } from "@/components/ui/button";
+import {
+  chooseOriginalRecordingsFolder,
+  errorMessage,
+  type Settings,
+  type SettingsPatch,
+} from "../lib/ipc";
 import { DeleteTranscriptsSetting } from "./DeleteTranscriptsSetting";
 import { HistoryStorageSetting } from "./HistoryStorageSetting";
 import { ToggleRow } from "./ToggleRow";
 
 interface PrivacySectionProps {
   settings: Settings;
+  apply: (settings: Settings) => void;
   update: (patch: SettingsPatch) => Promise<void>;
 }
 
-export function PrivacySection({ settings, update }: PrivacySectionProps) {
+export function PrivacySection({ settings, update, apply }: PrivacySectionProps) {
   const { t } = useTranslation();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const never = settings.privacy.history === "never";
+  const folder = never ? null : settings.privacy.originalRecordingsFolder;
+
+  const setSaving = async (enabled: boolean) => {
+    setBusy(true);
+    setError(null);
+    try {
+      if (enabled) {
+        apply(await chooseOriginalRecordingsFolder());
+      } else {
+        await update({ privacy: { originalRecordingsFolder: null } });
+      }
+    } catch (err) {
+      setError(errorMessage(err));
+    } finally {
+      setBusy(false);
+    }
+  };
   return (
     <>
       <Section headingId="privacy-heading" title={t("settings.privacy")}>
@@ -28,10 +56,33 @@ export function PrivacySection({ settings, update }: PrivacySectionProps) {
             checked={settings.privacy.contextAwareness}
             onChange={(contextAwareness) => void update({ privacy: { contextAwareness } })}
           />
+          <ToggleRow
+            label={t("privacy.saveOriginals")}
+            description={t(never ? "privacy.originalsDisabled" : "privacy.originalsBody")}
+            checked={!!folder}
+            disabled={never || busy}
+            onChange={(enabled) => void setSaving(enabled)}
+          />
+          {folder && (
+            <Row>
+              <RowText
+                title={t("privacy.originalsFolder")}
+                description={<bdi className="select-text [overflow-wrap:anywhere]">{folder}</bdi>}
+              />
+              <Button disabled={busy} onClick={() => void setSaving(true)}>
+                {t("privacy.changeFolder")}
+              </Button>
+            </Row>
+          )}
         </Group>
+        {error && (
+          <Note role="alert" className="text-destructive">
+            {error}
+          </Note>
+        )}
       </Section>
       <HistoryStorageSetting value={settings.privacy.history} />
-      <DeleteTranscriptsSetting disabled={settings.privacy.history === "never"} />
+      <DeleteTranscriptsSetting disabled={never} />
     </>
   );
 }

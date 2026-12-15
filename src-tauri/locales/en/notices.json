@@ -48,6 +48,8 @@
   "notice.globeKey.dictation": "starts macOS dictation",
   "notice.globeKey.emoji": "opens the emoji picker",
   "notice.globeKey.inputSource": "switches the input source",
+  "notice.history.originalFolderFailed": "Couldn’t use that folder. Choose another folder for original recordings.",
+  "notice.history.originalSaveFailed": "Couldn’t save the original recording. Check the folder in Data and privacy.",
   "notice.history.retryFailed": "Retry failed. Please try again.",
   "notice.language.canadianEnglish": "Switch to Canadian English? Spellings like colour and centre will come out right.",
   "notice.language.detected": "Speaking a different language? That sounded like {language}.",

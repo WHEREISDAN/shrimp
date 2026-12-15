@@ -111,7 +111,12 @@ export const SETTINGS: Settings = {
   },
   styles: { personal: "veryCasual", work: "formal", email: "formal", other: "casual" },
   appFormats: [],
-  privacy: { contextAwareness: true, history: "local", privacyMode: false },
+  privacy: {
+    contextAwareness: true,
+    history: "local",
+    originalRecordingsFolder: null,
+    privacyMode: false,
+  },
   experimental: {
     commandMode: false,
     commandModeIntroSeen: false,

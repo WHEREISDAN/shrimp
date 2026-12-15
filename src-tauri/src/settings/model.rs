@@ -274,7 +274,7 @@ pub struct FormattingTips {
 }
 
 /// Data and privacy.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
 pub struct PrivacySettings {
     /// Names and terms from the screen may reach the speech engine and the
@@ -282,6 +282,8 @@ pub struct PrivacySettings {
     pub context_awareness: bool,
     /// How long transcripts are kept (HIS-07).
     pub history: HistoryStorage,
+    /// Only set when the user chooses a folder for original WAV copies.
+    pub original_recordings_folder: Option<std::path::PathBuf>,
     /// Only local Whisper and Ollama run (PRIV-03).
     pub privacy_mode: bool,
 }
@@ -291,6 +293,7 @@ impl Default for PrivacySettings {
         Self {
             context_awareness: true,
             history: HistoryStorage::Local,
+            original_recordings_folder: None,
             privacy_mode: false,
         }
     }
@@ -413,6 +416,15 @@ impl Settings {
 
     /// Moves values older versions stored elsewhere into place.
     pub fn normalize(&mut self) {
+        if self.privacy.history == HistoryStorage::Never
+            || self
+                .privacy
+                .original_recordings_folder
+                .as_ref()
+                .is_some_and(|p| !p.is_absolute())
+        {
+            self.privacy.original_recordings_folder = None;
+        }
         self.shortcuts.normalize(&mut self.transforms);
         self.transforms.normalize_wand();
     }

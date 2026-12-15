@@ -303,6 +303,7 @@ export interface Settings {
   privacy: {
     contextAwareness: boolean;
     history: HistoryStorage;
+    originalRecordingsFolder: string | null;
     /** Only Whisper on this Mac and Ollama run. */
     privacyMode: boolean;
   };
@@ -748,6 +749,9 @@ export const openPermissionSettings = (permission: Permission): Promise<void> =>
   invoke("open_permission_settings", { permission });
 
 export const getSettings = (): Promise<Settings> => invoke<Settings>("get_settings");
+
+export const chooseOriginalRecordingsFolder = (): Promise<Settings> =>
+  invoke<Settings>("choose_original_recordings_folder");
 
 export const updateSettings = (patch: SettingsPatch): Promise<Settings> =>
   invoke<Settings>("update_settings", { patch });

@@ -443,6 +443,12 @@ export const core: CoreCatalog = {
     privacyModeOn:
       "Der Datenschutzmodus ist an, daher laufen nur Whisper auf diesem Mac und Ollama. Deine Auswahl hier gilt wieder, sobald du ihn ausschaltest.",
     storageTitle: "Lokale Datenspeicherung",
+    saveOriginals: "Originalaufnahmen speichern",
+    originalsBody:
+      "Wähle einen Ordner, um jedes neue Diktat als WAV in der Originalqualität des Mikrofons zu speichern. Beim Löschen des Verlaufs bleiben diese Kopien erhalten.",
+    originalsDisabled: "Um Originalaufnahmen zu speichern, erlaube die lokale Datenspeicherung.",
+    originalsFolder: "Zielordner",
+    changeFolder: "Ordner ändern…",
     storageLocal: "Daten lokal speichern",
     storageLocalBody:
       "Speichert Transkripte deiner Diktate lokal. Aufnahmen bleiben 14 Tage erhalten.",
@@ -455,12 +461,12 @@ export const core: CoreCatalog = {
     autoDeleteConfirm: "Automatisches Löschen aktivieren",
     neverTitle: "Gesamten Verlauf löschen?",
     neverBody:
-      "Alle Transkripte, Aufnahmen und Backups auf diesem Mac werden jetzt gelöscht, und neue Diktate werden nicht gespeichert. Gib zur Bestätigung „delete all“ ein.",
+      "Der Verlauf und seine Backups werden gelöscht. Das Speichern von Originalen wird deaktiviert. WAV-Dateien im gewählten Ordner bleiben erhalten. Gib zur Bestätigung „delete all“ ein.",
     neverField: "Bestätigung",
     neverConfirm: "Alle Daten löschen",
     transcriptsTitle: "Transkriptverlauf",
     deleteAllBody:
-      "Löscht alle Transkripte und Aufnahmen auf diesem Mac. Statistiken, dein Wörterbuch, Textbausteine und Einstellungen bleiben erhalten.",
+      "Löscht Transkripte und Aufnahmen im Verlauf. Originalaufnahmen, Statistiken, Wörterbuch, Textbausteine und Einstellungen bleiben erhalten.",
     deleteAll: "Alle Transkripte löschen",
     deleteAllTitle: "Alle Transkripte löschen?",
     deleteAllWarning: "Dadurch wird dein gesamter Transkriptionsverlauf gelöscht.",

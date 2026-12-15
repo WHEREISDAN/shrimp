@@ -48,6 +48,8 @@
   "notice.globeKey.dictation": "avvia anche la dettatura di macOS",
   "notice.globeKey.emoji": "apre anche il selettore emoji",
   "notice.globeKey.inputSource": "cambia anche la sorgente di input",
+  "notice.history.originalFolderFailed": "Impossibile usare questa cartella. Scegline un’altra per le registrazioni originali.",
+  "notice.history.originalSaveFailed": "Impossibile salvare la registrazione originale. Controlla la cartella in Dati e privacy.",
   "notice.history.retryFailed": "Nuovo tentativo non riuscito. Riprova.",
   "notice.language.canadianEnglish": "Passare all'inglese canadese? Parole come colour e centre verranno scritte correttamente.",
   "notice.language.detected": "Stai parlando un'altra lingua? Sembrava {language}.",

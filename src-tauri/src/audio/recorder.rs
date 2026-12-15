@@ -15,9 +15,9 @@ pub struct Recorder {
     ended: bool,
 }
 
-struct Segment {
-    format: AudioFormat,
-    samples: Vec<f32>,
+pub(crate) struct Segment {
+    pub format: AudioFormat,
+    pub samples: Vec<f32>,
 }
 
 impl Recorder {
@@ -97,7 +97,12 @@ impl Recorder {
     }
 
     /// Stops the source, keeps everything it delivered and converts it for STT.
-    pub fn finish(mut self) -> Result<AudioClip, AudioError> {
+    pub fn finish(self) -> Result<AudioClip, AudioError> {
+        self.finish_with_segments().map(|(clip, _)| clip)
+    }
+
+    /// Returns the same drained samples used for STT, before downmixing or resampling.
+    pub(crate) fn finish_with_segments(mut self) -> Result<(AudioClip, Vec<Segment>), AudioError> {
         self.source.stop();
         // Audio delivered before a failure is kept.
         while let Ok(event) = self.events.try_recv() {
@@ -105,13 +110,16 @@ impl Recorder {
                 break;
             }
         }
+        self.segments.retain(|segment| !segment.samples.is_empty());
         let clips = self
             .segments
             .iter()
-            .filter(|segment| !segment.samples.is_empty())
             .map(|segment| AudioClip::from_interleaved(segment.format, &segment.samples))
             .collect::<Result<Vec<_>, _>>()?;
-        Ok(AudioClip::concat(&clips))
+        Ok((
+            AudioClip::concat(&clips),
+            std::mem::take(&mut self.segments),
+        ))
     }
 
     fn apply(&mut self, event: AudioEvent) -> Result<(), AudioError> {

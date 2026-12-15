@@ -48,6 +48,8 @@
   "notice.globeKey.dictation": "startet auch die Diktierfunktion von macOS",
   "notice.globeKey.emoji": "öffnet auch die Emoji-Auswahl",
   "notice.globeKey.inputSource": "wechselt auch die Eingabequelle",
+  "notice.history.originalFolderFailed": "Dieser Ordner kann nicht verwendet werden. Wähle einen anderen Ordner für Originalaufnahmen.",
+  "notice.history.originalSaveFailed": "Die Originalaufnahme konnte nicht gespeichert werden. Prüfe den Ordner in den Datenschutzeinstellungen.",
   "notice.history.retryFailed": "Wiederholen fehlgeschlagen. Versuch es noch einmal.",
   "notice.language.canadianEnglish": "Zu kanadischem Englisch wechseln? Dann werden Wörter wie colour und centre richtig geschrieben.",
   "notice.language.detected": "Sprichst du eine andere Sprache? Das klang nach {language}.",

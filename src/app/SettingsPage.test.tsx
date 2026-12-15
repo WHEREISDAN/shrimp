@@ -290,6 +290,52 @@ describe("SettingsPage speech engine", () => {
 });
 
 describe("SettingsPage data and privacy", () => {
+  it("chooses, changes and disables the original WAV folder", async () => {
+    // Cancelling returns the unchanged settings, both before and after opt-in.
+    const folders = [null, "/Voice", "/Voice", "/New folder"];
+    const { argsOf } = backend({
+      choose_original_recordings_folder: () => {
+        const folder = folders.shift() ?? null;
+        return { ...SETTINGS, privacy: { ...SETTINGS.privacy, originalRecordingsFolder: folder } };
+      },
+    });
+    render(<SettingsPage target={at("privacy")} />);
+    const toggle = await screen.findByRole("switch", { name: "Save original recordings" });
+    expect(toggle).not.toBeChecked();
+    expect(screen.getByText(/Clearing History leaves these copies in place/)).toBeVisible();
+    fireEvent.click(toggle);
+    await waitFor(() => expect(toggle).toBeEnabled());
+    expect(toggle).not.toBeChecked();
+    fireEvent.click(toggle);
+    expect(await screen.findByText("/Voice")).toBeVisible();
+    expect(toggle).toBeChecked();
+    const change = screen.getByRole("button", { name: "Change folder…" });
+    fireEvent.click(change);
+    await waitFor(() => expect(change).toBeEnabled());
+    expect(screen.getByText("/Voice")).toBeVisible();
+    fireEvent.click(change);
+    expect(await screen.findByText("/New folder")).toBeVisible();
+    fireEvent.click(toggle);
+    await waitFor(() => expect(toggle).not.toBeChecked());
+    expect(screen.queryByText("/New folder")).toBeNull();
+    expect(argsOf("update_settings")).toEqual([
+      { patch: { privacy: { originalRecordingsFolder: null } } },
+    ]);
+  });
+
+  it("blocks the original WAV picker with Never store", async () => {
+    const { argsOf } = backend(
+      {},
+      { ...SETTINGS, privacy: { ...SETTINGS.privacy, history: "never" } },
+    );
+    render(<SettingsPage target={at("privacy")} />);
+    const toggle = await screen.findByRole("switch", { name: "Save original recordings" });
+    expect(toggle).toBeDisabled();
+    expect(toggle).not.toBeChecked();
+    fireEvent.click(toggle);
+    expect(argsOf("choose_original_recordings_folder")).toEqual([]);
+  });
+
   it("turns context awareness off", async () => {
     const { argsOf } = backend();
     render(<SettingsPage target={at("privacy")} />);

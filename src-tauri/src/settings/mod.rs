@@ -42,8 +42,14 @@ pub enum SettingsError {
 
 pub struct SettingsStore {
     path: Option<PathBuf>,
-    current: RwLock<Settings>,
+    current: RwLock<Current>,
     on_change: RwLock<Vec<OnChange>>,
+}
+
+struct Current {
+    settings: Settings,
+    // A picker or recording started before a change of consent cannot use it.
+    originals_since: u64,
 }
 
 impl SettingsStore {
@@ -52,7 +58,10 @@ impl SettingsStore {
         let settings = read(&path).unwrap_or_default();
         Self {
             path: Some(path),
-            current: RwLock::new(settings),
+            current: RwLock::new(Current {
+                settings,
+                originals_since: 0,
+            }),
             on_change: RwLock::new(Vec::new()),
         }
     }
@@ -62,7 +71,10 @@ impl SettingsStore {
         settings.normalize();
         Self {
             path: None,
-            current: RwLock::new(settings),
+            current: RwLock::new(Current {
+                settings,
+                originals_since: 0,
+            }),
             on_change: RwLock::new(Vec::new()),
         }
     }
@@ -79,24 +91,78 @@ impl SettingsStore {
         self.current
             .read()
             .unwrap_or_else(|err| err.into_inner())
+            .settings
             .clone()
+    }
+
+    pub(crate) fn with_original_folder<T>(
+        &self,
+        revision: u64,
+        work: impl FnOnce(&Path) -> T,
+    ) -> Option<T> {
+        let current = self.current.read().unwrap_or_else(|err| err.into_inner());
+        if revision < current.originals_since {
+            return None;
+        }
+        current
+            .settings
+            .privacy
+            .original_recordings_folder
+            .as_deref()
+            .map(work)
+    }
+
+    pub(crate) fn choose_original_folder(
+        &self,
+        revision: u64,
+        folder: &Path,
+    ) -> Result<Settings, SettingsError> {
+        let path = folder
+            .to_str()
+            .filter(|_| folder.is_absolute())
+            .ok_or_else(|| SettingsError::Invalid(t!("notice.history.originalFolderFailed")))?;
+        self.update_inner(
+            &serde_json::json!({"privacy":{"originalRecordingsFolder": path}}),
+            Some(revision),
+        )
     }
 
     /// Applies a JSON merge patch (RFC 7396), validates, saves and notifies.
     pub fn update(&self, patch: &Value) -> Result<Settings, SettingsError> {
+        self.update_inner(patch, None)
+    }
+
+    fn update_inner(
+        &self,
+        patch: &Value,
+        picker_revision: Option<u64>,
+    ) -> Result<Settings, SettingsError> {
         let mut current = self.current.write().unwrap_or_else(|err| err.into_inner());
-        let mut merged = serde_json::to_value(&*current)
+        if picker_revision.is_some_and(|revision| {
+            revision < current.originals_since
+                || current.settings.privacy.history == HistoryStorage::Never
+        }) {
+            return Ok(current.settings.clone());
+        }
+        let mut merged = serde_json::to_value(&current.settings)
             .map_err(|err| SettingsError::Invalid(err.to_string()))?;
         merge(&mut merged, patch);
         let mut next: Settings = serde_json::from_value(merged)
             .map_err(|err| SettingsError::Invalid(err.to_string()))?;
-        next.revision = current.revision + 1;
+        next.revision = current.settings.revision + 1;
         next.normalize();
         next.validate().map_err(SettingsError::Invalid)?;
         if let Some(path) = &self.path {
             write(path, &next)?;
         }
-        *current = next.clone();
+        let previous = &current.settings.privacy;
+        if previous.original_recordings_folder != next.privacy.original_recordings_folder
+            || (previous.history == HistoryStorage::Never)
+                != (next.privacy.history == HistoryStorage::Never)
+        {
+            current.originals_since = next.revision;
+        }
+        current.settings = next.clone();
         drop(current);
         for callback in self
             .on_change
@@ -179,6 +245,66 @@ mod tests {
 
     use super::*;
     use crate::edit::{CleanupLevel, Style};
+
+    #[test]
+    fn originals_default_off_and_persist_the_chosen_folder() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("settings.json");
+        let store = SettingsStore::load(path.clone());
+        let initial = store.get();
+        assert!(initial.privacy.original_recordings_folder.is_none());
+        store
+            .choose_original_folder(initial.revision, dir.path())
+            .unwrap();
+        let loaded = SettingsStore::load(path.clone());
+        assert_eq!(
+            loaded.get().privacy.original_recordings_folder.as_deref(),
+            Some(dir.path())
+        );
+        loaded
+            .update(&json!({"privacy":{"originalRecordingsFolder":null}}))
+            .unwrap();
+        assert!(
+            SettingsStore::load(path)
+                .get()
+                .privacy
+                .original_recordings_folder
+                .is_none()
+        );
+    }
+
+    #[test]
+    fn never_store_revokes_active_recordings_and_pending_pickers() {
+        let dir = tempfile::tempdir().unwrap();
+        let store = SettingsStore::in_memory(Settings::default());
+        let start = store
+            .choose_original_folder(0, dir.path())
+            .unwrap()
+            .revision;
+        store
+            .update(&json!({"privacy":{"history":"never"}}))
+            .unwrap();
+        assert!(store.get().privacy.original_recordings_folder.is_none());
+        let during = store.get().revision;
+        store.choose_original_folder(during, dir.path()).unwrap();
+        assert!(store.with_original_folder(during, |_| ()).is_none());
+        let after = store
+            .update(&json!({"privacy":{"history":"local"}}))
+            .unwrap();
+        assert!(after.privacy.original_recordings_folder.is_none());
+        store.choose_original_folder(start, dir.path()).unwrap();
+        assert!(store.get().privacy.original_recordings_folder.is_none());
+        let chosen = store
+            .choose_original_folder(after.revision, dir.path())
+            .unwrap();
+        assert!(store.with_original_folder(start, |_| ()).is_none());
+        assert!(store.with_original_folder(during, |_| ()).is_none());
+        assert!(
+            store
+                .with_original_folder(chosen.revision, |_| ())
+                .is_some()
+        );
+    }
 
     #[test]
     fn a_patch_changes_only_what_it_names_and_is_saved() {

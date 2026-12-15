@@ -431,6 +431,12 @@ export const core = {
     privacyModeOn:
       "Privacy mode is on, so only Whisper on this Mac and Ollama run. Your choice here applies again when you turn it off.",
     storageTitle: "Local data storage",
+    saveOriginals: "Save original recordings",
+    originalsBody:
+      "Choose a folder to save each new dictation as a WAV at the microphone’s original quality. Clearing History leaves these copies in place.",
+    originalsDisabled: "To save original WAVs, turn off Never store data locally.",
+    originalsFolder: "Destination folder",
+    changeFolder: "Change folder…",
     storageLocal: "Store data locally",
     storageLocalBody: "Stores dictation transcripts locally. Recordings are kept for 14 days.",
     storageAutoDelete: "Auto-delete local data every 24hrs",
@@ -442,12 +448,12 @@ export const core = {
     autoDeleteConfirm: "Enable auto-delete",
     neverTitle: "Delete all history?",
     neverBody:
-      "Every transcript, recording and backup on this Mac is deleted now, and new dictations aren't stored. Type “delete all” to confirm.",
+      "This deletes History and its backups and turns off saving originals. WAVs in your chosen folder stay there. Type “delete all” to confirm.",
     neverField: "Confirmation",
     neverConfirm: "Delete all data",
     transcriptsTitle: "Transcript history",
     deleteAllBody:
-      "Deletes every transcript and recording on this Mac. Insights, your dictionary, snippets and settings stay.",
+      "Deletes transcripts and recordings in History. Your original WAVs, Insights, dictionary, snippets and settings stay.",
     deleteAll: "Delete all transcripts",
     deleteAllTitle: "Delete all transcripts?",
     deleteAllWarning: "This will delete your entire transcription history.",

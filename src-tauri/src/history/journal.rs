@@ -8,9 +8,9 @@ use std::io::BufWriter;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
-use hound::{SampleFormat, WavSpec, WavWriter};
+use hound::WavWriter;
 
-use crate::audio::{AudioClip, AudioFormat, read_wav};
+use crate::audio::{AudioClip, AudioFormat, read_wav, wav_encode};
 
 const PREFIX: &str = "active-";
 const FLUSH_EVERY: Duration = Duration::from_secs(1);
@@ -72,13 +72,7 @@ impl Journal {
         let path = self
             .dir
             .join(format!("{PREFIX}{}-{}.wav", self.started, self.parts.len()));
-        let spec = WavSpec {
-            channels: format.channels,
-            sample_rate: format.sample_rate,
-            bits_per_sample: 32,
-            sample_format: SampleFormat::Float,
-        };
-        let writer = WavWriter::create(&path, spec)?;
+        let writer = WavWriter::create(&path, wav_encode::native_spec(format))?;
         self.parts.push(path);
         Ok(writer)
     }

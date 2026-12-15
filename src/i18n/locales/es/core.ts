@@ -440,6 +440,12 @@ export const core: CoreCatalog = {
     privacyModeOn:
       "El modo de privacidad está activado, así que solo funcionan Whisper en este Mac y Ollama. Lo que elijas aquí se volverá a aplicar cuando lo desactives.",
     storageTitle: "Almacenamiento local de datos",
+    saveOriginals: "Guardar grabaciones originales",
+    originalsBody:
+      "Elige una carpeta para guardar cada nuevo dictado como WAV con la calidad original del micrófono. Las copias se conservan al borrar el historial.",
+    originalsDisabled: "Para guardar los WAV originales, permite el almacenamiento local de datos.",
+    originalsFolder: "Carpeta de destino",
+    changeFolder: "Cambiar carpeta…",
     storageLocal: "Guardar datos localmente",
     storageLocalBody:
       "Guarda las transcripciones de los dictados en este Mac. Las grabaciones se conservan 14 días.",
@@ -452,12 +458,12 @@ export const core: CoreCatalog = {
     autoDeleteConfirm: "Activar eliminación automática",
     neverTitle: "¿Eliminar todo el historial?",
     neverBody:
-      "Se eliminan ahora todas las transcripciones, grabaciones y copias de seguridad de este Mac, y los dictados nuevos no se guardan. Escribe “delete all” para confirmar.",
+      "Se eliminan el historial y sus copias de seguridad y se desactiva el guardado de originales. Los WAV de la carpeta elegida se conservan. Escribe “delete all” para confirmar.",
     neverField: "Confirmación",
     neverConfirm: "Eliminar todos los datos",
     transcriptsTitle: "Historial de transcripciones",
     deleteAllBody:
-      "Elimina todas las transcripciones y grabaciones de este Mac. Las estadísticas, tu diccionario, los fragmentos y los ajustes se conservan.",
+      "Elimina las transcripciones y grabaciones del historial. Se conservan los WAV originales, las estadísticas, el diccionario, los fragmentos y los ajustes.",
     deleteAll: "Eliminar todas las transcripciones",
     deleteAllTitle: "¿Eliminar todas las transcripciones?",
     deleteAllWarning: "Se eliminará todo tu historial de transcripciones.",

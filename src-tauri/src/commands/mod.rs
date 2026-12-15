@@ -57,6 +57,7 @@ pub const NAMES: &[&str] = &[
     "open_permission_settings",
     "get_settings",
     "update_settings",
+    "choose_original_recordings_folder",
     "get_format_apps",
     "get_ai_options",
     "get_api_keys",

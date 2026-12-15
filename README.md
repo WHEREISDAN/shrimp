@@ -134,6 +134,17 @@ check for updates. It has no accounts, analytics or telemetry. History, recordin
 dictionary and settings stay on your computer; Settings › Data and privacy decides how
 long transcripts are kept.
 
+To keep the original audio, turn on **Save original recordings** in Settings › Data and
+privacy and choose a folder. This is off by default. Shrimp saves each new dictation as
+a 32-bit float WAV at the microphone’s sample rate and channel count. If the input format
+changes, you get numbered parts. Shrimp saves only audio in that folder. It skips
+cancellations, commands, microphone previews and retries.
+
+Use **Change folder** to choose a different destination. Clearing History or turning off
+saving leaves existing copies in place. Delete them in the folder when you no longer
+need them. **Never store data locally** turns off original recordings and clears the
+folder selection.
+
 ## Building from source
 
 You need [Rust](https://rustup.rs) (the toolchain is pinned in `rust-toolchain.toml`),

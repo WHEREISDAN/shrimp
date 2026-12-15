@@ -4,6 +4,7 @@
 mod cancelled;
 mod language;
 mod microphone;
+mod originals;
 mod recording;
 mod shortcuts;
 mod suggestions;
@@ -155,6 +156,7 @@ pub fn spawn(services: Services) -> ControllerHandle {
 }
 
 struct Recording {
+    settings_revision: u64,
     recorder: Recorder,
     session: u64,
     started: Instant,
@@ -427,6 +429,7 @@ impl Controller {
                 return;
             }
         };
+        let settings = self.settings.get();
         // Capture starts before anything else, so the first word is kept (ENG-04).
         match Recorder::start(source) {
             Ok(recorder) => {
@@ -452,14 +455,14 @@ impl Controller {
                     microphones.recording_started(device);
                 }
                 self.sounds.play(Cue::Start);
-                let media =
-                    MediaSession::begin(&self.media, self.settings.get().media, QUIET_AFTER);
+                let media = MediaSession::begin(&self.media, settings.media, QUIET_AFTER);
                 let journal = self
                     .pipeline
                     .history
                     .as_ref()
                     .and_then(|history| history.start_journal());
                 self.recording = Some(Recording {
+                    settings_revision: settings.revision,
                     recorder,
                     session,
                     started: Instant::now(),
@@ -551,15 +554,24 @@ impl Controller {
             launcher: Arc::clone(&self.launcher),
         });
         let started_by = runner.is_none().then_some(recording.started_by);
+        let ui = Arc::clone(&self.ui);
         let tx = self.tx.clone();
         tauri::async_runtime::spawn(async move {
             let context = recording.context;
             let journal = recording.journal.map(Journal::finish);
-            let clip = tokio::task::spawn_blocking(move || recording.recorder.finish()).await;
+            let clip =
+                tokio::task::spawn_blocking(move || recording.recorder.finish_with_segments())
+                    .await;
             let mut processed = match clip {
-                Ok(Ok(clip)) => match &runner {
+                Ok(Ok((clip, segments))) => match &runner {
                     Some(runner) => runner.run(clip, context).await,
                     None => {
+                        originals::save(
+                            segments,
+                            recording.settings_revision,
+                            Arc::clone(&pipeline.settings),
+                            ui,
+                        );
                         pipeline
                             .transcribe_and_insert(clip, context, Duration::ZERO)
                             .await

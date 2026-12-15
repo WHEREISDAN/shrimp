@@ -442,6 +442,12 @@ export const core: CoreCatalog = {
     privacyModeOn:
       "La modalità privacy è attiva, quindi funzionano solo Whisper su questo Mac e Ollama. La tua scelta qui torna valida quando la disattivi.",
     storageTitle: "Archiviazione dati locale",
+    saveOriginals: "Salva registrazioni originali",
+    originalsBody:
+      "Scegli una cartella per salvare ogni nuova dettatura come WAV con la qualità originale del microfono. Le copie restano anche se cancelli la cronologia.",
+    originalsDisabled: "Per salvare i WAV originali, consenti l’archiviazione locale dei dati.",
+    originalsFolder: "Cartella di destinazione",
+    changeFolder: "Cambia cartella…",
     storageLocal: "Salva i dati in locale",
     storageLocalBody:
       "Salva in locale le trascrizioni delle dettature. Le registrazioni vengono conservate per 14 giorni.",
@@ -454,12 +460,12 @@ export const core: CoreCatalog = {
     autoDeleteConfirm: "Attiva eliminazione automatica",
     neverTitle: "Eliminare tutta la cronologia?",
     neverBody:
-      "Ogni trascrizione, registrazione e backup su questo Mac viene eliminato subito, e le nuove dettature non vengono salvate. Digita “delete all” per confermare.",
+      "La cronologia e i relativi backup vengono eliminati e il salvataggio degli originali viene disattivato. I WAV nella cartella scelta restano. Digita “delete all” per confermare.",
     neverField: "Conferma",
     neverConfirm: "Elimina tutti i dati",
     transcriptsTitle: "Cronologia delle trascrizioni",
     deleteAllBody:
-      "Elimina ogni trascrizione e registrazione su questo Mac. Statistiche, dizionario, snippet e impostazioni restano.",
+      "Elimina le trascrizioni e le registrazioni nella cronologia. I WAV originali, le statistiche, il dizionario, gli snippet e le impostazioni restano.",
     deleteAll: "Elimina tutte le trascrizioni",
     deleteAllTitle: "Eliminare tutte le trascrizioni?",
     deleteAllWarning: "Verrà eliminata l'intera cronologia delle trascrizioni.",

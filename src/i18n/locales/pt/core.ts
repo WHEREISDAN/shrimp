@@ -442,6 +442,12 @@ export const core: CoreCatalog = {
     privacyModeOn:
       "O modo de privacidade está ativado, então só o Whisper neste Mac e o Ollama funcionam. Sua escolha aqui volta a valer quando você desativá-lo.",
     storageTitle: "Armazenamento local de dados",
+    saveOriginals: "Guardar gravações originais",
+    originalsBody:
+      "Escolha uma pasta para guardar cada novo ditado como WAV com a qualidade original do microfone. As cópias permanecem na pasta quando você apaga o histórico.",
+    originalsDisabled: "Para guardar os WAVs originais, permita o armazenamento local de dados.",
+    originalsFolder: "Pasta de destino",
+    changeFolder: "Alterar pasta…",
     storageLocal: "Guardar dados localmente",
     storageLocalBody:
       "Guarda as transcrições dos ditados localmente. As gravações são mantidas por 14 dias.",
@@ -454,12 +460,12 @@ export const core: CoreCatalog = {
     autoDeleteConfirm: "Ativar exclusão automática",
     neverTitle: "Apagar todo o histórico?",
     neverBody:
-      "Todas as transcrições, gravações e backups neste Mac serão apagados agora, e novos ditados não serão guardados. Digite “delete all” para confirmar.",
+      "O histórico e os backups serão apagados e as gravações originais deixarão de ser guardadas. Os WAVs na pasta escolhida serão mantidos. Digite “delete all” para confirmar.",
     neverField: "Confirmação",
     neverConfirm: "Apagar todos os dados",
     transcriptsTitle: "Histórico de transcrições",
     deleteAllBody:
-      "Apaga todas as transcrições e gravações neste Mac. As estatísticas, seu dicionário, os trechos e as configurações continuam.",
+      "Apaga as transcrições e gravações do histórico. Os WAVs originais, as estatísticas, o dicionário, os trechos e as configurações permanecem.",
     deleteAll: "Apagar todas as transcrições",
     deleteAllTitle: "Apagar todas as transcrições?",
     deleteAllWarning: "Isso apagará todo o seu histórico de transcrições.",

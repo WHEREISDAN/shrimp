@@ -48,6 +48,8 @@
   "notice.globeKey.dictation": "inicia o Ditado do macOS",
   "notice.globeKey.emoji": "abre o seletor de emojis",
   "notice.globeKey.inputSource": "troca a fonte de entrada",
+  "notice.history.originalFolderFailed": "Não foi possível usar essa pasta. Escolha outra para as gravações originais.",
+  "notice.history.originalSaveFailed": "Não foi possível guardar a gravação original. Confira a pasta em Dados e privacidade.",
   "notice.history.retryFailed": "A nova tentativa falhou. Tente novamente.",
   "notice.language.canadianEnglish": "Mudar para o inglês do Canadá? Palavras como colour e centre sairão com a grafia certa.",
   "notice.language.detected": "Está falando outro idioma? Pareceu {language}.",

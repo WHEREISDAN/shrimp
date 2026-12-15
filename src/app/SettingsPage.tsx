@@ -84,7 +84,7 @@ export function SettingsPage({
   onOpenShortcuts = () => undefined,
 }: SettingsPageProps) {
   const { t, i18n } = useTranslation();
-  const { settings, error, update } = useSettings();
+  const { settings, error, update, apply } = useSettings();
   const [section, setSection] = useState<SettingsSection>(target.section);
   const [options, setOptions] = useState<AiOptions | null>(null);
   const [keys, setKeys] = useState<ApiKeys | null>(null);
@@ -193,7 +193,7 @@ export function SettingsPage({
         );
         break;
       case "privacy":
-        content = <PrivacySection settings={settings} update={update} />;
+        content = <PrivacySection settings={settings} update={update} apply={apply} />;
         break;
       case "speech":
         content = (

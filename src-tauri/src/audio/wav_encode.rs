@@ -1,9 +1,17 @@
-//! 16-bit WAV encoding in memory, for cloud speech-to-text uploads (about
-//! 32 KB per second at 16 kHz mono).
+//! Native WAV for originals and recovery, and 16-bit mono for History and cloud STT.
 
 use std::io::Cursor;
 
-use super::{AudioClip, STT_SAMPLE_RATE};
+use super::{AudioClip, AudioFormat, STT_SAMPLE_RATE};
+
+pub(crate) fn native_spec(format: AudioFormat) -> hound::WavSpec {
+    hound::WavSpec {
+        channels: format.channels,
+        sample_rate: format.sample_rate,
+        bits_per_sample: 32,
+        sample_format: hound::SampleFormat::Float,
+    }
+}
 
 pub fn wav_bytes(clip: &AudioClip) -> Result<Vec<u8>, hound::Error> {
     let spec = hound::WavSpec {

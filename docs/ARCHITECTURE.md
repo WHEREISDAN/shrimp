@@ -738,6 +738,17 @@ for usage.
   testing, Whisper still turned 3 s of silence into "you" with it enabled.
 - Recordings for history are written as 16-bit 16 kHz WAV (hound) to `recordings/<id>.wav`
   in the same database lock as the entry, and deleted after 14 days (HIS-04).
+- Save original recordings is off until `choose_original_recordings_folder` opens a native
+  picker and saves `privacy.originalRecordingsFolder`. On a normal dictation stop,
+  `Recorder::finish_with_segments` drains pending audio and returns both the STT clip
+  and the native segments. A blocking worker writes each nonempty segment as 32-bit
+  float WAV without resampling, trimming or gain. It publishes each file without
+  overwriting existing names. A write failure raises a Flow Bar notice. Transcription,
+  History and crash recovery run independently of the copy.
+- The destination must stay enabled and unchanged from the start of capture through
+  publication. Never store clears it and invalidates pending picks. Original WAVs
+  survive History cleanup. Cancels, Command Mode, previews, recovery and retries
+  bypass this path.
 - While recording, the controller also writes what each poll returns to
   `recordings/active-<started>-<part>.wav` (32-bit float, the source's own format, a new
   part when a fallback microphone changes it), flushed once a second
@@ -1366,8 +1377,8 @@ dictating."; while processing: "Transcript currently processing"), transcribe an
 the stored audio again and update the entry without pasting; Retry needs at least 5 s of audio under 14 days old, Recover any length. The
 hourly sweep (also run at startup) forgets recordings older than 14 days, deletes
 entries older than 24 hours with Auto-delete, deletes stray recordings and makes the
-day's backup. "Never store" (typed confirmation "delete all") deletes every entry,
-recording, journal and backup at once. Delete all transcripts (HIS-09, a separate row
+day's backup. "Never store" (typed confirmation "delete all") deletes every History entry,
+History recording, journal and backup at once. Delete all transcripts (HIS-09, a separate row
 in Data and privacy confirmed with "This will delete your entire transcription
 history.", `delete_all_history`) deletes every entry and recording but leaves Local
 data storage as it is, keeps the stats, dictionary, snippets and settings, and makes
@@ -1393,7 +1404,8 @@ Built sections: `stt` (engine, the local Whisper model, OpenAI and Groq models),
 category, Formal by default), `appFormats` (the format per app, FMT-15), `privacy` (`contextAwareness`, on by default),
 `experimental` (`commandMode`, `commandModeIntroSeen`, `pressEnterCommand`,
 `pressEnterPromptSeen`), `privacy.history`
-(`local`, `autoDelete` or `never`, HIS-07), `shortcuts`
+(`local`, `autoDelete` or `never`, HIS-07), `privacy.originalRecordingsFolder`
+(a native folder path or `null` when disabled), `shortcuts`
 (`bindings` per action, see Shortcuts), `notices` (how often one-off notices were shown),
 `transforms`, `vibeCoding` (`fileTagging`, on by default) and `dictionary` (`autoLearn`, on
 by default; `sort`, the Dictionary page's Sort by: Starred first, the default and the

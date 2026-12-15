@@ -332,3 +332,103 @@ fn shutting_down_the_controller_releases_the_database() {
         "a second shutdown returns at once"
     );
 }
+
+fn with_originals(folder: &Path) -> Harness {
+    let mut setup = Setup::default();
+    setup.settings.privacy.original_recordings_folder = Some(folder.to_owned());
+    harness(6.0, 0.3, setup)
+}
+
+#[test]
+fn stopped_dictation_keeps_an_original_after_history_cleanup() {
+    let dir = tempfile::tempdir().unwrap();
+    let h = with_originals(dir.path());
+    let source = h._dir.path().join("source.wav");
+    let spec = hound::WavSpec {
+        channels: 2,
+        sample_rate: 48_000,
+        bits_per_sample: 32,
+        sample_format: hound::SampleFormat::Float,
+    };
+    let mut writer = hound::WavWriter::create(&source, spec).unwrap();
+    let samples: Vec<f32> = (0..48_000)
+        .flat_map(|i| {
+            let sample = if i < 1200 {
+                0.0
+            } else {
+                (i as f32 * 0.03).sin() * 0.02
+            };
+            [sample, sample * -0.25]
+        })
+        .collect();
+    for &sample in &samples {
+        writer.write_sample(sample).unwrap();
+    }
+    writer.finalize().unwrap();
+
+    h.shortcut(Action::HandsFree, true);
+    h.shortcut(Action::HandsFree, false);
+    wait_for_entries(&h, 1);
+    let entry = list(&h).entries.remove(0);
+    assert!(entry.has_audio);
+    assert_eq!(h.fakes.inserted(), [TEXT]);
+    let original = || {
+        std::fs::read_dir(dir.path())
+            .unwrap()
+            .flatten()
+            .map(|file| file.path())
+            .find(|path| path.extension().is_some_and(|ext| ext == "wav"))
+    };
+    wait_until("original WAV", || original().is_some());
+    h.history.as_ref().unwrap().delete_all().unwrap();
+    assert!(list(&h).entries.is_empty());
+    let reader = hound::WavReader::open(original().unwrap()).unwrap();
+    assert_eq!(reader.spec(), spec);
+    let saved = reader
+        .into_samples::<f32>()
+        .collect::<Result<Vec<_>, _>>()
+        .unwrap();
+    assert_eq!(saved, samples);
+    assert_eq!(std::fs::read_dir(dir.path()).unwrap().count(), 1);
+}
+
+#[test]
+fn cancellation_and_recovery_do_not_save_originals() {
+    let dir = tempfile::tempdir().unwrap();
+    let h = with_originals(dir.path());
+    cancel_after(&h, Duration::from_millis(700));
+    wait_for_entries(&h, 1);
+    let entry = list(&h).entries.remove(0);
+    assert_eq!(entry.entry.status, HistoryStatus::Cancelled);
+    h.controller
+        .send(ControllerInput::RetryHistory(entry.entry.id));
+    wait_until("recovered", || {
+        list(&h).entries[0].entry.status == HistoryStatus::Transcribed
+    });
+    assert_eq!(std::fs::read_dir(dir.path()).unwrap().count(), 0);
+}
+
+#[test]
+fn missing_original_folder_reports_failure_without_losing_dictation() {
+    let dir = tempfile::tempdir().unwrap();
+    let missing = dir.path().join("unavailable");
+    let h = with_originals(&missing);
+    dictate(&h);
+    wait_for_entries(&h, 1);
+    notice(
+        &h,
+        "Couldn’t save the original recording. Check the folder in Data and privacy.",
+    );
+    assert_eq!(h.fakes.inserted(), [TEXT]);
+    let entry = list(&h).entries.remove(0);
+    assert_eq!(entry.entry.status, HistoryStatus::Inserted);
+    assert!(
+        h.history
+            .as_ref()
+            .unwrap()
+            .audio(entry.entry.id)
+            .unwrap()
+            .starts_with(b"RIFF")
+    );
+    assert!(!missing.exists());
+}
