@@ -2,6 +2,15 @@
 
 All notable changes to Shrimp. Versions follow [Semantic Versioning](https://semver.org).
 
+## 0.1.3 (2026-12-17)
+
+- In Settings › Data and privacy, turn on **Save original recordings** and choose a
+  folder. This is off by default. Shrimp saves each new dictation as a 32-bit float
+  WAV at the microphone’s sample rate and channel count. The folder gets audio only.
+- Clearing History leaves these WAVs in place. **Never store data locally** turns off
+  saving and clears the folder selection. To delete existing copies, remove them from
+  the folder.
+
 ## 0.1.2 (2026-10-15)
 
 The first public release.
